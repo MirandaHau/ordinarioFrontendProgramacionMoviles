@@ -1,20 +1,19 @@
+// App.js
+import React from 'react';
+import { AuthProvider } from './context/AuthContext';
+import { AppNavigator } from './navigation/AppNavigator';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
+    // 1. El AuthProvider envuelve todo para que todas
+    // las pantallas sepan si el usuario está logueado.
+    <AuthProvider>
+      
+      {/* 2. El AppNavigator decide qué pantalla mostrar */}
+      <AppNavigator />
+      
       <StatusBar style="auto" />
-    </View>
+    </AuthProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
