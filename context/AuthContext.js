@@ -6,34 +6,29 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [userToken, setUserToken] = useState(null);
-  const [isLoading, setIsLoading] = useState(true); // Empezamos cargando
+  const [isLoading, setIsLoading] = useState(true); 
 
   // --- Usuario de prueba ---
   const MOCK_USER = 'user@test.com';
   const MOCK_PASS = '123456';
 
-  // Simula el login
   const login = async (email, password) => {
-    // Simulamos un retraso de red
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (email === MOCK_USER && password === MOCK_PASS) {
-          setUserToken('fake-jwt-token'); // ¡Le damos un token falso!
+          setUserToken('fake-jwt-token'); 
           resolve();
         } else {
-          // Usamos 'reject' para que el .catch() en LoginScreen funcione
           reject(new Error('Credenciales incorrectas (demo)'));
         }
-      }, 1000); // 1 segundo de retraso
+      }, 1000); 
     });
   };
 
-  // Simula el registro
   const register = async (nombre, email, password) => {
     return new Promise((resolve) => {
       setTimeout(() => {
         console.log('Usuario registrado (simulado):', nombre, email);
-        // Simulamos un registro exitoso y mandamos al login
         Alert.alert(
           'Registro Exitoso (Simulado)',
           '¡Ahora inicia sesión con "user@test.com" y "123456"!'
@@ -43,18 +38,17 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
-  // El Logout es más simple
   const logout = async () => {
     setIsLoading(true);
     setUserToken(null);
     setIsLoading(false);
   };
 
-  // Simulamos el tiempo de carga inicial
+  // Ajustado: Simulamos una carga más larga para que el logo se vea
   useEffect(() => {
     setTimeout(() => {
       setIsLoading(false);
-    }, 500); // Solo espera medio segundo
+    }, 1500); // 1.5 segundos para que se vea el logo
   }, []);
 
   return (

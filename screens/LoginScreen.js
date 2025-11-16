@@ -2,15 +2,17 @@
 import React, { useState, useContext } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  SafeAreaView, Alert, ActivityIndicator
+  Alert, ActivityIndicator, Image
 } from 'react-native';
-import { AuthContext } from '../context/AuthContext'; // Importamos el contexto
+import { SafeAreaView } from 'react-native-safe-area-context'; // ¡CORRECCIÓN!
+import { AuthContext } from '../context/AuthContext';
+import { COLORS } from '../constants/colors';
 
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useContext(AuthContext); // Usamos la función del contexto
+  const { login } = useContext(AuthContext);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -20,8 +22,6 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
     try {
       await login(email, password);
-      // Si el login es exitoso, el navegador (AppNavigator) se encargará
-      // de cambiar la pantalla automáticamente.
     } catch (error) {
       Alert.alert('Error de Login', error.message);
     }
@@ -30,96 +30,115 @@ const LoginScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Bienvenido</Text>
-      <Text style={styles.subtitle}>Inicia sesión en tu recetario</Text>
+      <View style={styles.contentWrapper}>
+        <Image 
+          source={require('../assets/chef-hat-logo.png')} 
+          style={styles.logo}
+        />
+        <Text style={styles.title}>Bienvenido</Text>
+        <Text style={styles.subtitle}>Inicia sesión para descubrir nuevas recetas</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email (user@test.com)"
-        placeholderTextColor="#888"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña (123456)"
-        placeholderTextColor="#888"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+        <TextInput
+          style={styles.input}
+          placeholder="Email (user@test.com)"
+          placeholderTextColor={COLORS.lightText}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Contraseña (123456)"
+          placeholderTextColor={COLORS.lightText}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#FFF" />
-        ) : (
-          <Text style={styles.buttonText}>Iniciar Sesión</Text>
-        )}
-      </TouchableOpacity>
-
-      <View style={styles.registerContainer}>
-        <Text style={styles.registerText}>¿No tienes cuenta? </Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.registerLink}>Regístrate</Text>
+        <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+          {loading ? (
+            <ActivityIndicator color={COLORS.white} />
+          ) : (
+            <Text style={styles.buttonText}>Iniciar Sesión</Text>
+          )}
         </TouchableOpacity>
+
+        <View style={styles.registerContainer}>
+          <Text style={styles.registerText}>¿No tienes cuenta? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+            <Text style={styles.registerLink}>Regístrate</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );
 };
 
-// Estilos
+// Estilos (sin cambios)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FDFEFE',
+    backgroundColor: COLORS.secondary,
     justifyContent: 'center',
-    paddingHorizontal: 24,
+  },
+  contentWrapper: {
+    paddingHorizontal: 20, 
+  },
+  logo: {
+    width: 100,
+    height: 100,
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginBottom: 30,
   },
   title: {
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: 'bold',
-    color: '#1A202C',
-    marginBottom: 8,
+    color: COLORS.text,
+    marginBottom: 10,
+    textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
-    color: '#718096',
-    marginBottom: 32,
+    color: COLORS.lightText,
+    marginBottom: 40,
+    textAlign: 'center',
   },
   input: {
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: COLORS.white,
+    borderRadius: 10,
+    padding: 15,
     fontSize: 16,
-    marginBottom: 16,
-    color: '#1A202C',
+    marginBottom: 15,
+    color: COLORS.text,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
   },
   button: {
-    backgroundColor: '#34D399', // Verde menta
-    borderRadius: 12,
+    backgroundColor: COLORS.primary,
+    borderRadius: 10,
     paddingVertical: 18,
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 20,
   },
   buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
+    color: COLORS.white,
+    fontSize: 17,
     fontWeight: 'bold',
   },
   registerContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 24,
+    marginTop: 30,
   },
   registerText: {
     fontSize: 14,
-    color: '#718096',
+    color: COLORS.lightText,
   },
   registerLink: {
     fontSize: 14,
-    color: '#34D399',
+    color: COLORS.primary,
     fontWeight: 'bold',
   },
 });

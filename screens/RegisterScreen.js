@@ -2,9 +2,11 @@
 import React, { useState, useContext } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  SafeAreaView, Alert, ActivityIndicator
+  Alert, ActivityIndicator
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context'; // ¡CORRECCIÓN!
 import { AuthContext } from '../context/AuthContext';
+import { COLORS } from '../constants/colors';
 
 const RegisterScreen = ({ navigation }) => {
   const [nombre, setNombre] = useState('');
@@ -21,8 +23,6 @@ const RegisterScreen = ({ navigation }) => {
     setLoading(true);
     try {
       await register(nombre, email, password);
-      // El AuthContext simulado mostrará una Alerta.
-      // Navegamos de vuelta al Login.
       navigation.navigate('Login');
     } catch (error) {
       Alert.alert('Error de Registro', error.message);
@@ -32,94 +32,111 @@ const RegisterScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Crea tu cuenta</Text>
-      
-      <TextInput
-        style={styles.input}
-        placeholder="Nombre"
-        value={nombre}
-        onChangeText={setNombre}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+      <View style={styles.contentWrapper}>
+        <Text style={styles.title}>Crea tu cuenta</Text>
+        <Text style={styles.subtitle}>Únete a la comunidad de chefs</Text>
+        
+        <TextInput
+          style={styles.input}
+          placeholder="Nombre"
+          placeholderTextColor={COLORS.lightText}
+          value={nombre}
+          onChangeText={setNombre}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          placeholderTextColor={COLORS.lightText}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Contraseña"
+          placeholderTextColor={COLORS.lightText}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
 
-      <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#FFF" />
-        ) : (
-          <Text style={styles.buttonText}>Registrarse</Text>
-        )}
-      </TouchableOpacity>
-
-      <View style={styles.registerContainer}>
-        <Text style={styles.registerText}>¿Ya tienes cuenta? </Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-          <Text style={styles.registerLink}>Inicia Sesión</Text>
+        <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
+          {loading ? (
+            <ActivityIndicator color={COLORS.white} />
+          ) : (
+            <Text style={styles.buttonText}>Registrarse</Text>
+          )}
         </TouchableOpacity>
+
+        <View style={styles.registerContainer}>
+          <Text style={styles.registerText}>¿Ya tienes cuenta? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+            <Text style={styles.registerLink}>Inicia Sesión</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );
 };
 
-// Usa los mismos estilos de LoginScreen
+// Estilos (sin cambios)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FDFEFE',
+    backgroundColor: COLORS.secondary,
     justifyContent: 'center',
-    paddingHorizontal: 24,
+  },
+  contentWrapper: { 
+    paddingHorizontal: 20,
   },
   title: {
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: 'bold',
-    color: '#1A202C',
-    marginBottom: 32,
+    color: COLORS.text,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: COLORS.lightText,
+    marginBottom: 40,
+    textAlign: 'center',
   },
   input: {
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: COLORS.white,
+    borderRadius: 10,
+    padding: 15,
     fontSize: 16,
-    marginBottom: 16,
-    color: '#1A202C',
+    marginBottom: 15,
+    color: COLORS.text,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
   },
   button: {
-    backgroundColor: '#34D399',
-    borderRadius: 12,
+    backgroundColor: COLORS.primary,
+    borderRadius: 10,
     paddingVertical: 18,
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 20,
   },
   buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
+    color: COLORS.white,
+    fontSize: 17,
     fontWeight: 'bold',
   },
   registerContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 24,
+    marginTop: 30,
   },
   registerText: {
     fontSize: 14,
-    color: '#718096',
+    color: COLORS.lightText,
   },
   registerLink: {
     fontSize: 14,
-    color: '#34D399',
+    color: COLORS.primary,
     fontWeight: 'bold',
   },
 });
