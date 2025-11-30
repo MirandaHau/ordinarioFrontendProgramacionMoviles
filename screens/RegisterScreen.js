@@ -1,12 +1,12 @@
-// screens/RegisterScreen.js
 import React, { useState, useContext } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  Alert, ActivityIndicator
+  Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context'; // ¡CORRECCIÓN!
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../context/AuthContext';
 import { COLORS } from '../constants/colors';
+import { Ionicons } from '@expo/vector-icons';
 
 const RegisterScreen = ({ navigation }) => {
   const [nombre, setNombre] = useState('');
@@ -17,127 +17,205 @@ const RegisterScreen = ({ navigation }) => {
 
   const handleRegister = async () => {
     if (!nombre || !email || !password) {
-      Alert.alert('Error', 'Todos los campos son obligatorios');
+      Alert.alert('Campos incompletos', 'Por favor llena toda la información.');
       return;
     }
+
     setLoading(true);
-    try {
-      await register(nombre, email, password);
-      navigation.navigate('Login');
-    } catch (error) {
-      Alert.alert('Error de Registro', error.message);
-    }
+    const success = await register(nombre, email, password); 
     setLoading(false);
+    
+    if (success) {
+      navigation.navigate('Login'); 
+    }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.contentWrapper}>
-        <Text style={styles.title}>Crea tu cuenta</Text>
-        <Text style={styles.subtitle}>Únete a la comunidad de chefs</Text>
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Nombre"
-          placeholderTextColor={COLORS.lightText}
-          value={nombre}
-          onChangeText={setNombre}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          placeholderTextColor={COLORS.lightText}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Contraseña"
-          placeholderTextColor={COLORS.lightText}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-
-        <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color={COLORS.white} />
-          ) : (
-            <Text style={styles.buttonText}>Registrarse</Text>
-          )}
-        </TouchableOpacity>
-
-        <View style={styles.registerContainer}>
-          <Text style={styles.registerText}>¿Ya tienes cuenta? </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={styles.registerLink}>Inicia Sesión</Text>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={28} color={COLORS.text} />
           </TouchableOpacity>
-        </View>
-      </View>
+
+          <View style={styles.headerContainer}>
+            <Text style={styles.title}>Crear Cuenta</Text>
+            <Text style={styles.subtitle}>Conviertete en un verdadero Chef.</Text>
+          </View>
+
+          <View style={styles.formContainer}>
+            
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputContainer}>
+                <Ionicons name="person-outline" size={20} color="#500014" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nombre Completo"
+                  placeholderTextColor={COLORS.lightText}
+                  value={nombre}
+                  onChangeText={setNombre}
+                  autoCapitalize="words"
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputContainer}>
+                <Ionicons name="mail-outline" size={20} color="#500014" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Correo Electrónico"
+                  placeholderTextColor={COLORS.lightText}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputContainer}>
+                <Ionicons name="lock-closed-outline" size={20} color="#500014" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Contraseña"
+                  placeholderTextColor={COLORS.lightText}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                />
+              </View>
+            </View>
+
+            {/* Botón actualizado con el tono exacto del Login (#500014) */}
+            <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
+              {loading ? (
+                <ActivityIndicator color={COLORS.white} />
+              ) : (
+                <Text style={styles.buttonText}>Registrarme</Text>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.loginContainer}>
+              <Text style={styles.loginText}>¿Ya tienes cuenta?</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+                <Text style={styles.loginLink}>Inicia Sesión</Text>
+              </TouchableOpacity>
+            </View>
+
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
-// Estilos (sin cambios)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.secondary,
-    justifyContent: 'center',
+    backgroundColor: COLORS.white,
   },
-  contentWrapper: { 
-    paddingHorizontal: 20,
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingBottom: 30,
+  },
+  backButton: {
+    marginTop: 10,
+    marginBottom: 20,
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    borderRadius: 20,
+    backgroundColor: COLORS.secondary,
+    alignItems: 'center',
+  },
+  headerContainer: {
+    marginBottom: 30,
   },
   title: {
-    fontSize: 34,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '800',
     color: COLORS.text,
-    marginBottom: 10,
-    textAlign: 'center',
+    marginBottom: 8,
+    letterSpacing: 0.5,
   },
   subtitle: {
     fontSize: 16,
     color: COLORS.lightText,
-    marginBottom: 40,
-    textAlign: 'center',
+    fontWeight: '500',
+  },
+  formContainer: {
+    marginTop: 10,
+  },
+  inputWrapper: {
+    marginBottom: 20,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.secondary,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    height: 56,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  inputIcon: {
+    marginRight: 12,
+    opacity: 0.8,
   },
   input: {
-    backgroundColor: COLORS.white,
-    borderRadius: 10,
-    padding: 15,
+    flex: 1,
     fontSize: 16,
-    marginBottom: 15,
     color: COLORS.text,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
+    height: '100%',
+    fontWeight: '500',
   },
   button: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 10,
-    paddingVertical: 18,
+    backgroundColor: '#500014', 
+    borderRadius: 14,
+    height: 56,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 10,
+    marginBottom: 25,
+    shadowColor: '#500014', 
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   buttonText: {
     color: COLORS.white,
     fontSize: 17,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
-  registerContainer: {
+  loginContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 30,
+    alignItems: 'center',
   },
-  registerText: {
-    fontSize: 14,
+  loginText: {
+    fontSize: 15,
     color: COLORS.lightText,
+    marginRight: 5,
   },
-  registerLink: {
-    fontSize: 14,
-    color: COLORS.primary,
-    fontWeight: 'bold',
+  loginLink: {
+    fontSize: 15,
+    color: '#rgba(80, 0, 20, 0.85)', 
+    fontWeight: '700',
   },
 });
 

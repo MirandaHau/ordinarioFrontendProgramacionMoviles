@@ -79,7 +79,7 @@ function MainTabs() {
             iconName = focused ? 'book' : 'book-outline';
           } else if (route.name === 'Create') {
             iconName = focused ? 'add-circle' : 'add-circle-outline';
-          } else if (route.name === 'ProfileStack') { // ¡CAMBIO!
+          } else if (route.name === 'ProfileStack') { 
             iconName = focused ? 'person' : 'person-outline';
           }
           return <Ionicons name={iconName} size={size} color={color} />;
@@ -97,8 +97,8 @@ function MainTabs() {
         options={{ title: 'Crear' }} 
       />
       <Tab.Screen 
-        name="ProfileStack" // ¡CAMBIO! Usamos el nuevo Stack
-        component={ProfileStackNavigator} // ¡CAMBIO!
+        name="ProfileStack" 
+        component={ProfileStackNavigator} 
         options={{ title: 'Mi Perfil' }} 
       />
     </Tab.Navigator>

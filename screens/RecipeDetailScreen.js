@@ -1,69 +1,84 @@
-// screens/RecipeDetailScreen.js
 import React from 'react';
 import {
-  View, Text, StyleSheet, Image, ScrollView, TouchableOpacity
+  View, Text, StyleSheet, Image, ScrollView
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 
+// 1. Importamos el header reutilizable
+import CustomHeader from '../components/CustomHeader';
+
 const RecipeDetailScreen = ({ route, navigation }) => {
-  // Recibimos la receta a través de los parámetros de navegación
   const { recipe } = route.params;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={28} color={COLORS.primary} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>Detalle</Text>
-        <View style={{ width: 28 }} /> 
-      </View>
+    <>
+      {/* 2. Usamos CustomHeader con showBack={true} para mostrar la flecha */}
+      <CustomHeader title="Detalle de Receta" showBack={true} navigation={navigation} />
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {recipe.image ? (
-          <Image source={{ uri: recipe.image }} style={styles.image} />
-        ) : (
-          <View style={styles.placeholderImage}>
-            <Ionicons name="restaurant" size={60} color={COLORS.lightText} />
-          </View>
-        )}
-
-        <Text style={styles.title}>{recipe.titulo}</Text>
-        <Text style={styles.author}>Por: {recipe.autor}</Text>
-        <Text style={styles.description}>{recipe.descripcion}</Text>
-
-        <View style={styles.divider} />
-
-        <Text style={styles.sectionTitle}>Ingredientes</Text>
-        <View style={styles.ingredientsContainer}>
-          {recipe.ingredients && recipe.ingredients.map((ing, index) => (
-            <View key={index} style={styles.ingredientRow}>
-              <Ionicons name="ellipse" size={8} color={COLORS.primary} style={styles.bullet} />
-              <Text style={styles.ingredientText}>
-                <Text style={styles.boldText}>{ing.quantity} {ing.unit}</Text> de {ing.description}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.divider} />
-
-        <Text style={styles.sectionTitle}>Instrucciones</Text>
-        <View style={styles.instructionsContainer}>
-          {recipe.instructions && recipe.instructions.map((step, index) => (
-            <View key={index} style={styles.instructionRow}>
-              <View style={styles.stepBadge}>
-                <Text style={styles.stepNumber}>{index + 1}</Text>
+      {/* 3. Cuerpo con fondo gris */}
+      <SafeAreaView style={styles.container} edges={['left', 'right']}>
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          
+          {/* Imagen Principal (Estilo Tarjeta) */}
+          <View style={styles.imageCard}>
+            {recipe.image ? (
+              <Image source={{ uri: recipe.image }} style={styles.image} />
+            ) : (
+              <View style={styles.placeholderImage}>
+                <Ionicons name="restaurant" size={60} color={COLORS.lightText} />
               </View>
-              <Text style={styles.instructionText}>{step}</Text>
-            </View>
-          ))}
-        </View>
+            )}
+          </View>
 
-      </ScrollView>
-    </SafeAreaView>
+          {/* Tarjeta de Información General */}
+          <View style={styles.sectionCard}>
+            <Text style={styles.title}>{recipe.titulo}</Text>
+            
+            <View style={styles.authorRow}>
+              <Ionicons name="person-circle" size={20} color={COLORS.primary} />
+              <Text style={styles.author}>Por: {recipe.autor || 'Chef Anónimo'}</Text>
+            </View>
+
+            <View style={styles.divider} />
+            
+            <Text style={styles.descriptionLabel}>Descripción</Text>
+            <Text style={styles.description}>{recipe.descripcion}</Text>
+          </View>
+
+          {/* Tarjeta de Ingredientes */}
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Ingredientes</Text>
+            {recipe.ingredients && recipe.ingredients.map((ing, index) => (
+              <View key={index} style={styles.ingredientRow}>
+                <View style={styles.bulletPoint} />
+                <Text style={styles.ingredientText}>
+                  <Text style={styles.boldText}>{ing.quantity} {ing.unit}</Text> {ing.description}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Tarjeta de Instrucciones */}
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Preparación</Text>
+            {recipe.instructions && recipe.instructions.map((step, index) => (
+              <View key={index} style={styles.instructionRow}>
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepNumber}>{index + 1}</Text>
+                </View>
+                <Text style={styles.instructionText}>{step}</Text>
+              </View>
+            ))}
+          </View>
+
+        </ScrollView>
+      </SafeAreaView>
+    </>
   );
 };
 
@@ -72,24 +87,21 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.secondary,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    backgroundColor: COLORS.white,
-  },
-  backButton: {
-    padding: 5,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.text,
-  },
   scrollContent: {
+    padding: 20,
     paddingBottom: 40,
+  },
+  // Estilo para la imagen redondeada
+  imageCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+    marginBottom: 20,
+    overflow: 'hidden', // Para recortar la imagen en las esquinas
   },
   image: {
     width: '100%',
@@ -103,52 +115,75 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // Estilo para las tarjetas de contenido (igual que en Crear Receta)
+  sectionCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   title: {
-    fontSize: 26,
-    fontWeight: 'bold',
+    fontSize: 24,
+    fontWeight: '800',
     color: COLORS.text,
-    marginTop: 20,
-    marginHorizontal: 20,
+    marginBottom: 8,
+  },
+  authorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
   },
   author: {
-    fontSize: 14,
+    fontSize: 15,
     color: COLORS.lightText,
-    marginHorizontal: 20,
-    marginBottom: 10,
-    fontStyle: 'italic',
+    marginLeft: 6,
+    fontWeight: '600',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F0F0F0',
+    marginBottom: 15,
+  },
+  descriptionLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   description: {
     fontSize: 16,
     color: COLORS.text,
-    marginHorizontal: 20,
-    lineHeight: 22,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#E0E0E0',
-    marginVertical: 20,
-    marginHorizontal: 20,
+    lineHeight: 24,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginHorizontal: 20,
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
     marginBottom: 15,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.primary,
+    paddingLeft: 10,
   },
-  ingredientsContainer: {
-    marginHorizontal: 20,
-    backgroundColor: COLORS.white,
-    padding: 15,
-    borderRadius: 10,
-  },
+  // Estilos de Ingredientes
   ingredientRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
+    paddingVertical: 4,
   },
-  bullet: {
-    marginRight: 10,
+  bulletPoint: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.primary,
+    marginRight: 12,
     marginTop: 2,
   },
   ingredientText: {
@@ -157,11 +192,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   boldText: {
-    fontWeight: 'bold',
+    fontWeight: '700',
+    color: COLORS.text,
   },
-  instructionsContainer: {
-    marginHorizontal: 20,
-  },
+  // Estilos de Instrucciones
   instructionRow: {
     flexDirection: 'row',
     marginBottom: 20,
@@ -174,6 +208,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 15,
+    marginTop: -2, // Alineación visual con el texto
   },
   stepNumber: {
     color: COLORS.white,
@@ -185,7 +220,6 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     flex: 1,
     lineHeight: 24,
-    marginTop: 2,
   },
 });
 

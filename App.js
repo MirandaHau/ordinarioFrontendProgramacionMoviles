@@ -1,19 +1,44 @@
-// App.js
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { Asset } from 'expo-asset';
+import { StatusBar } from 'expo-status-bar';
 import { AuthProvider } from './context/AuthContext';
 import { AppNavigator } from './navigation/AppNavigator';
-import { StatusBar } from 'expo-status-bar';
+import LoadingScreen from './screens/LoadingScreen';
+
+const loginBg = require('./assets/login-bg.png'); 
 
 export default function App() {
+  const [isReady, setIsReady] = useState(false);
+
+  const _cacheResourcesAsync = async () => {
+    const images = [loginBg];
+    const cacheImages = images.map(image => {
+      return Asset.fromModule(image).downloadAsync();
+    });
+    await Promise.all(cacheImages);
+  };
+
+  useEffect(() => {
+    const loadAssets = async () => {
+      try {
+        await _cacheResourcesAsync();
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        setIsReady(true);
+      }
+    };
+    loadAssets();
+  }, []);
+
+  if (!isReady) {
+    return <LoadingScreen />; 
+  }
+
   return (
-    // 1. El AuthProvider envuelve todo para que todas
-    // las pantallas sepan si el usuario está logueado.
     <AuthProvider>
-      
-      {/* 2. El AppNavigator decide qué pantalla mostrar */}
       <AppNavigator />
-      
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </AuthProvider>
   );
 }

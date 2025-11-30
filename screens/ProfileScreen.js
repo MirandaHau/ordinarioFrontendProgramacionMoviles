@@ -2,139 +2,164 @@
 import React, { useContext } from 'react';
 import {
   View, Text, StyleSheet,
-  TouchableOpacity, Image
+  TouchableOpacity, Image, ScrollView
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../context/AuthContext';
 import { COLORS } from '../constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 
-const ProfileScreen = ({ navigation }) => {
-  const { logout } = useContext(AuthContext);
+// 1. Importamos el componente reutilizable
+import CustomHeader from '../components/CustomHeader';
 
-  const userName = "Paulo Zenteno";
+const ProfileScreen = ({ navigation }) => {
+  const { logout, userInfo } = useContext(AuthContext);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      {/* Encabezado */}
-      <View style={styles.header}>
-        <Image 
-          source={require('../assets/chef-hat-logo.png')} 
-          style={styles.headerLogo}
-        />
-        <Text style={styles.title}>Mi Perfil</Text>
-      </View>
+    <>
+      {/* 2. Usamos el CustomHeader */}
+      <CustomHeader title="Mi Perfil" />
 
-      <View style={styles.content}>
-        {/* Tarjeta de Perfil */}
-        <View style={styles.profileCard}>
-          <Ionicons name="person-circle-outline" size={80} color={COLORS.primary} />
-          <Text style={styles.profileName}>Chef {userName}</Text>
-          <Text style={styles.profileEmail}>{/* user@test.com */}</Text>
-        </View>
+      {/* 3. Cuerpo con SafeArea solo a los lados */}
+      <SafeAreaView style={styles.container} edges={['left', 'right']}>
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          
+          {/* Tarjeta de Usuario */}
+          <View style={styles.profileCard}>
+            <View style={styles.avatarContainer}>
+              <Ionicons name="person" size={60} color={COLORS.white} />
+            </View>
+            
+            <Text style={styles.profileName}>
+              Chef {userInfo?.nombre || "Usuario"}
+            </Text>
+            <Text style={styles.profileEmail}>
+              {userInfo?.email || "Cargando..."}
+            </Text>
+          </View>
 
-        {/* Botones de Navegación */}
-        <View style={styles.menu}>
-          <TouchableOpacity 
-            style={styles.menuButton}
-            onPress={() => navigation.navigate('UserRecipes')}
-          >
-            <Ionicons name="list-outline" size={24} color={COLORS.primary} />
-            <Text style={styles.menuButtonText}>Mis Recetas</Text>
-            <Ionicons name="chevron-forward-outline" size={24} color={COLORS.lightText} />
-          </TouchableOpacity>
+          <Text style={styles.sectionTitle}>Mi Cuenta</Text>
 
-          <TouchableOpacity 
-            style={[styles.menuButton, styles.logoutButton]}
-            onPress={logout}
-          >
-            <Ionicons name="log-out-outline" size={24} color={COLORS.danger} />
-            <Text style={[styles.menuButtonText, styles.logoutButtonText]}>Cerrar Sesión</Text>
-            <View style={{ width: 24 }} />
-          </TouchableOpacity>
-        </View>
-      </View>
-    </SafeAreaView>
+          {/* Menú de Opciones */}
+          <View style={styles.menuContainer}>
+            <TouchableOpacity 
+              style={styles.menuItem}
+              onPress={() => navigation.navigate('UserRecipes')}
+            >
+              <View style={[styles.iconBox, { backgroundColor: '#E8F5E9' }]}>
+                <Ionicons name="book" size={22} color={COLORS.success} />
+              </View>
+              <Text style={styles.menuText}>Mis Recetas</Text>
+              <Ionicons name="chevron-forward" size={20} color={COLORS.lightText} />
+            </TouchableOpacity>
+
+            {/* Puedes agregar más opciones aquí en el futuro, como "Editar Perfil" */}
+            
+            <View style={styles.divider} />
+
+            <TouchableOpacity 
+              style={styles.menuItem}
+              onPress={logout}
+            >
+              <View style={[styles.iconBox, { backgroundColor: '#FFEBEE' }]}>
+                <Ionicons name="log-out" size={22} color={COLORS.danger} />
+              </View>
+              <Text style={[styles.menuText, { color: COLORS.danger }]}>Cerrar Sesión</Text>
+            </TouchableOpacity>
+          </View>
+
+        </ScrollView>
+      </SafeAreaView>
+    </>
   );
 };
 
-// Estilos
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.secondary,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.secondary,
-  },
-  headerLogo: {
-    width: 40,
-    height: 40,
-    resizeMode: 'contain',
-    marginRight: 10,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: COLORS.text,
-  },
-  content: {
-    flex: 1,
+  scrollContent: {
     padding: 20,
   },
   profileCard: {
     backgroundColor: COLORS.white,
-    borderRadius: 15,
-    padding: 20,
+    borderRadius: 20,
+    padding: 25,
     alignItems: 'center',
     marginBottom: 30,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
     elevation: 3,
+  },
+  avatarContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: COLORS.primary, // Círculo Vino
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 15,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   profileName: {
     fontSize: 22,
-    fontWeight: 'bold',
+    fontWeight: '800',
     color: COLORS.text,
-    marginTop: 10,
+    marginBottom: 5,
   },
   profileEmail: {
     fontSize: 16,
     color: COLORS.lightText,
-    marginTop: 2,
+    fontWeight: '500',
   },
-  menu: {
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginBottom: 15,
+    marginLeft: 5,
+  },
+  menuContainer: {
     backgroundColor: COLORS.white,
-    borderRadius: 15,
-    overflow: 'hidden',
+    borderRadius: 16,
+    paddingVertical: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  menuButton: {
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.secondary,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
   },
-  menuButtonText: {
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 15,
+  },
+  menuText: {
     flex: 1,
-    marginLeft: 15,
-    fontSize: 17,
+    fontSize: 16,
+    fontWeight: '600',
     color: COLORS.text,
   },
-  logoutButton: {
-    borderBottomWidth: 0,
-  },
-  logoutButtonText: {
-    color: COLORS.danger,
-    fontWeight: '500',
+  divider: {
+    height: 1,
+    backgroundColor: '#F0F0F0',
+    marginHorizontal: 20,
   },
 });
 

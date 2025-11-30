@@ -1,12 +1,12 @@
-// screens/LoginScreen.js
 import React, { useState, useContext } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  Alert, ActivityIndicator, Image
+  Alert, ActivityIndicator, Image, ImageBackground, KeyboardAvoidingView, Platform
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context'; // ¡CORRECCIÓN!
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../context/AuthContext';
 import { COLORS } from '../constants/colors';
+import { Ionicons } from '@expo/vector-icons';
 
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -29,117 +29,191 @@ const LoginScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.contentWrapper}>
-        <Image 
-          source={require('../assets/chef-hat-logo.png')} 
-          style={styles.logo}
-        />
-        <Text style={styles.title}>Bienvenido</Text>
-        <Text style={styles.subtitle}>Inicia sesión para descubrir nuevas recetas</Text>
+    <ImageBackground 
+      source={require('../assets/login-bg.png')} 
+      style={styles.backgroundImage}
+    >
+      <View style={styles.overlay}>
+        <SafeAreaView style={styles.safeArea}>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={styles.keyboardView}
+          >
+            <View style={styles.contentWrapper}>
+              
+              <View style={styles.headerContainer}>
+                <Image 
+                  source={require('../assets/chef-hat-logo.png')} 
+                  style={styles.logo}
+                />
+                <Text style={styles.title}>Mi Recetario</Text>
+                <Text style={styles.subtitle}>Bienvenido de nuevo Chef</Text>
+              </View>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email (user@test.com)"
-          placeholderTextColor={COLORS.lightText}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Contraseña (123456)"
-          placeholderTextColor={COLORS.lightText}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
+              <View style={styles.formContainer}>
+                
+                <View style={styles.inputWrapper}>
+                  <View style={styles.inputContainer}>
+                    <Ionicons name="mail-outline" size={20} color="rgba(255,255,255,0.7)" style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Correo electrónico"
+                      placeholderTextColor="rgba(255,255,255,0.5)"
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      selectionColor={COLORS.white}
+                    />
+                  </View>
+                  
+                  <View style={{height: 15}} />
 
-        <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color={COLORS.white} />
-          ) : (
-            <Text style={styles.buttonText}>Iniciar Sesión</Text>
-          )}
-        </TouchableOpacity>
+                  <View style={styles.inputContainer}>
+                    <Ionicons name="lock-closed-outline" size={20} color="rgba(255,255,255,0.7)" style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Contraseña"
+                      placeholderTextColor="rgba(255,255,255,0.5)"
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry
+                      selectionColor={COLORS.white}
+                    />
+                  </View>
+                </View>
 
-        <View style={styles.registerContainer}>
-          <Text style={styles.registerText}>¿No tienes cuenta? </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-            <Text style={styles.registerLink}>Regístrate</Text>
-          </TouchableOpacity>
-        </View>
+                <TouchableOpacity style={styles.loginButton} onPress={handleLogin} disabled={loading}>
+                  {loading ? (
+                    <ActivityIndicator color={COLORS.primary} />
+                  ) : (
+                    <Text style={styles.loginButtonText}>Iniciar Sesión</Text>
+                  )}
+                </TouchableOpacity>
+
+                <View style={styles.footerLinks}>
+                  <TouchableOpacity onPress={() => {}}>
+                    <Text style={styles.linkText}>¿Olvidaste tu contraseña?</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity onPress={() => navigation.navigate('Register')} style={{ marginTop: 20 }}>
+                    <Text style={styles.registerText}>
+                      ¿No tienes cuenta? <Text style={styles.registerLink}>Regístrate</Text>
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+              </View>
+
+            </View>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </View>
-    </SafeAreaView>
+    </ImageBackground>
   );
 };
 
-// Estilos (sin cambios)
 const styles = StyleSheet.create({
-  container: {
+  backgroundImage: {
     flex: 1,
-    backgroundColor: COLORS.secondary,
+    resizeMode: 'cover',
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(80, 0, 20, 0.85)', 
+  },
+  safeArea: {
+    flex: 1,
+  },
+  keyboardView: {
+    flex: 1,
     justifyContent: 'center',
   },
   contentWrapper: {
-    paddingHorizontal: 20, 
+    paddingHorizontal: 24,
+  },
+  headerContainer: {
+    alignItems: 'center',
+    marginBottom: 50,
   },
   logo: {
-    width: 100,
-    height: 100,
+    width: 200,
+    height: 200,
     resizeMode: 'contain',
-    alignSelf: 'center',
-    marginBottom: 30,
+    marginBottom: 20,
+    tintColor: COLORS.white,
   },
   title: {
-    fontSize: 34,
-    fontWeight: 'bold',
-    color: COLORS.text,
-    marginBottom: 10,
-    textAlign: 'center',
+    fontSize: 32,
+    fontWeight: '700',
+    color: COLORS.white,
+    marginBottom: 8,
+    letterSpacing: 0.5,
   },
   subtitle: {
-    fontSize: 16,
-    color: COLORS.lightText,
-    marginBottom: 40,
-    textAlign: 'center',
+    fontSize: 17,
+    fontWeight: '400',
+    color: 'rgba(255, 255, 255, 0.7)',
+    letterSpacing: 0.3,
+  },
+  formContainer: {
+    width: '100%',
+  },
+  inputWrapper: {
+    marginBottom: 25,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.glass || 'rgba(255, 255, 255, 0.15)', 
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder || 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    height: 56,
+  },
+  inputIcon: {
+    marginRight: 12,
   },
   input: {
-    backgroundColor: COLORS.white,
-    borderRadius: 10,
-    padding: 15,
-    fontSize: 16,
-    marginBottom: 15,
-    color: COLORS.text,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  button: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 10,
-    paddingVertical: 18,
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  buttonText: {
-    color: COLORS.white,
+    flex: 1,
     fontSize: 17,
-    fontWeight: 'bold',
+    color: COLORS.white,
+    height: '100%',
   },
-  registerContainer: {
-    flexDirection: 'row',
+  loginButton: {
+    backgroundColor: COLORS.white,
+    borderRadius: 14,
+    height: 56,
     justifyContent: 'center',
-    marginTop: 30,
+    alignItems: 'center',
+    marginBottom: 30,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  loginButtonText: {
+    color: COLORS.primary,
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  footerLinks: {
+    alignItems: 'center',
+  },
+  linkText: {
+    color: 'rgba(255, 255, 255, 0.9)',
+    fontSize: 15,
+    fontWeight: '500',
   },
   registerText: {
-    fontSize: 14,
-    color: COLORS.lightText,
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 15,
   },
   registerLink: {
-    fontSize: 14,
-    color: COLORS.primary,
-    fontWeight: 'bold',
+    color: COLORS.white,
+    fontWeight: '700',
   },
 });
 
