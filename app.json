@@ -20,8 +20,10 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Esta app necesita acceso a tu galería para que puedas seleccionar una foto para tu receta."
-      }
+        "NSPhotoLibraryUsageDescription": "Esta app necesita acceso a tu galería para que puedas seleccionar una foto para tu receta.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.mirandahau.recetarioapp"
     },
     "android": {
       "adaptiveIcon": {
@@ -31,12 +33,25 @@
       "permissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ],
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.mirandahau.recetarioapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "cfe1f932-2148-49df-be58-1ee57a7fbf70"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/cfe1f932-2148-49df-be58-1ee57a7fbf70"
     }
   }
 }
